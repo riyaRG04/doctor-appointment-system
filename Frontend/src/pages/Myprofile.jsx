@@ -1,22 +1,51 @@
 import React, { useState } from 'react'
-import { assets } from '../assets/assets_frontend/assets'
+import { useContext } from 'react'
+import { AppContext } from '../context/AppContext'
+import {assets} from '../assets/assets_frontend/assets'
+import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const Myprofile = () => {
-  const [userData, setUserData] = useState({
-    name: "Edward Vincent",
-    image: assets.profile_pic,
-    email: "richardjameswap@gmail.com",
-    phone: "+1 234 567 890",
-    address: {
-      line1: "123 Main St",
-      line2: "Apt 4B",
-      city: "New York",
-    },
-    gender: 'Male',
-    dob: '1990-01-01',
-  })
+  
+  const {userData,setUserData, token, backendUrl, loadUserProfileData} = useContext(AppContext)
 
   const [isEdit, setIsEdit] = useState(false)
+  const [image,setImage] = useState(false)
+
+  const updateUserProfileData = async () => {
+    try {
+      
+      const formData = new FormData()
+
+      formData.append('name',userData.name)
+      formData.append('phone',userData.phone)
+      formData.append('gender',userData.gender)
+      formData.append('address',JSON.stringify(userData.address))
+      formData.append('dob', userData.dob)
+
+      image && formData.append('image',image)
+
+      const {data} = await axios.post(
+        backendUrl+'/api/user/update-profile', 
+        formData, 
+        {headers:{Authorization:`Bearer ${token}`}}
+      )
+
+      if (data.success) {
+        toast.success(data.message)
+        await loadUserProfileData()
+        setIsEdit(false)
+        setImage(false)
+      } else {
+        toast.error(data.message)
+      }
+    } catch (error) {
+      console.log(error)
+      toast.error(error.message)
+    }
+
+  }
+
 
   const updateAddress = (field, value) => {
     setUserData(prev => ({
@@ -25,16 +54,57 @@ const Myprofile = () => {
     }))
   }
 
-  return (
+  return userData && (
     <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-sm text-sm">
 
       {/* Profile Image */}
       <div className="flex flex-col items-center">
-        <img
+        {/* {
+          isEdit
+          ? <label htmlFor='image'>
+            <div className='inline-block relative cursor-pointer'>
+              <img className='w-36 rounded opacity-75' src={image ? URL.createObjectURL(image):userData.image} alt=''></img>
+              <img className='w-10 absolute bottom-12 right-12' src={image?'': assets.upload_icon }></img>
+            </div>
+            <input onChange={(e)=>setImage(e.target.files[0])} type='file' id='image' hidden/>
+          </label>
+          : <img className='w-36 rounded' src={userData.image} alt='' />
+        } */}
+
+        {isEdit ? (
+          <label htmlFor="image">
+            <div className="inline-block relative cursor-pointer">
+              <img
+              className="w-36 rounded opacity-75"
+                src={image ? URL.createObjectURL(image) : userData.image}
+                alt="Profile"
+              />
+
+              {!image && (
+                <img
+                  className="w-10 absolute bottom-12 right-12"
+                  src={assets.upload_icon}
+                  alt="Upload"
+                />
+              )}
+            </div>
+
+            <input
+              type="file"
+              id="image"
+              hidden
+              onChange={(e) => setImage(e.target.files[0])}
+            />
+            </label>
+        ) : (
+          <img className="w-36 rounded" src={userData.image} alt="Profile" />
+        )}
+
+        {/* <img
           src={userData.image}
           alt="Profile"
           className="w-32 h-32 rounded-full object-cover"
-        />
+        /> */}
 
         {isEdit ? (
           <input
@@ -146,15 +216,27 @@ const Myprofile = () => {
 
       {/* Action Button */}
       <div className="mt-8 text-center">
-        <button
+        {/* <button
           className="
             px-8 py-2 rounded-full border border-primary
             hover:bg-primary hover:text-white transition-all
           "
-          onClick={() => setIsEdit(!isEdit)}
+          onClick={() => {updateUserProfileData}}
         >
           {isEdit ? 'Save Profile' : 'Edit Profile'}
-        </button>
+        </button> */}
+        {
+          isEdit
+          ? <button
+            className='px-8 py-2 rounded-full border border-primary hover:bg-primary hover:text-white transition-all'
+            onClick={() => {updateUserProfileData()}}
+            > Save Profile </button>
+            : <button 
+            className='px-8 py-2 rounded-full border border-primary hover:bg-primary hover:text-white transition-all'
+            onClick={() => setIsEdit(true)}>
+              Edit
+            </button>
+        }
       </div>
     </div>
   )

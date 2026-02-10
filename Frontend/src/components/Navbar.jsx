@@ -1,12 +1,18 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { assets } from '../assets/assets_frontend/assets'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
+import { AppContext } from '../context/AppContext'
 
 const Navbar = () => {
   const navigate = useNavigate()
   const [showMenu, setShowMenu] = useState(false)        // profile dropdown
   const [showMobileMenu, setShowMobileMenu] = useState(false)
-  const [token, setToken] = useState(true)
+  const {token, setToken, userData} = useContext(AppContext)
+
+  const logOut = () => {
+    setToken(false)
+    localStorage.removeItem('token')
+  }
 
   const navItem = (to, label, onClick) => (
     <NavLink to={to} onClick={onClick}>
@@ -48,11 +54,11 @@ const Navbar = () => {
         <div className="flex items-center gap-4 relative">
 
           {/* Auth Section */}
-          {token ? (
+          {token && userData ? (
             <div className="flex items-center gap-2 cursor-pointer">
               <img
                 className="w-15 rounded-full " 
-                src={assets.profile_pic} 
+                src={userData.image} 
                 onClick={() => setShowMenu(prev => !prev)}/>
               {/* React guarantees that when you write: setShowMenu(prev => !prev) prev is the latest value of showMenu Even if multiple updates happen quickly */}
               {/* <img
@@ -83,11 +89,11 @@ const Navbar = () => {
                     My Appointments
                   </p>
                   <p
-                    onClick={() => {
-                      setToken(false)
-                      setShowMenu(false)
-                      navigate('/')
-                    }}
+                    onClick={
+                      logOut
+                      // setShowMenu(false)
+                      // navigate('/')
+                    }
                     className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                   >
                     Logout
@@ -98,7 +104,7 @@ const Navbar = () => {
           ) : (
             <button
               onClick={() => navigate('/login')}
-              className="bg-primary text-white px-6 py-2 rounded-full font-medium"
+              className="bg-primary text-white px-6 py-2 rounded-full font-medium cursor-pointer"
             >
               Create Account
             </button>
@@ -163,11 +169,9 @@ const Navbar = () => {
                   My Appointments
                 </p>
                 <p
-                  onClick={() => {
-                    setToken(false)
-                    setShowMobileMenu(false)
-                    navigate('/')
-                  }}
+                  onClick={
+                    logOut  
+                  }
                   className="cursor-pointer text-red-500"
                 >
                   Logout
@@ -179,7 +183,7 @@ const Navbar = () => {
                   navigate('/login')
                   setShowMobileMenu(false)
                 }}
-                className="bg-primary text-white py-2 rounded-full"
+                className="bg-primary text-white py-2 rounded-full cursor-pointer"
               >
                 Create Account
               </button>
