@@ -30,7 +30,7 @@ export const App = () => {
         <Route path='/contact' element={<Contact />} />
         <Route path='/login' element={<Login />} />
         <Route path='/myprofile' element={<Myprofile />} />
-        <Route path='/myappointments' element={<MyAppointments />} />  
+        <Route path='/my-appointments' element={<MyAppointments />} />  
         <Route path='/appointment/:docid' element={<Appointment />} />
       </Routes>
       {/* </main> */}

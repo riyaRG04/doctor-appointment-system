@@ -3,6 +3,8 @@ import bcrypt from 'bcrypt'
 import userModel from '../models/userModel.js'
 import jwt from 'jsonwebtoken'
 import {v2 as cloudinary} from 'cloudinary'
+import appointmentModel from '../models/appointementModel.js'
+import doctorModel from '../models/doctorModel.js'
 
 // API to register user 
 const registerUser=async (req , res) => {
@@ -114,4 +116,114 @@ const updateProfile = async (req, res ) => {
     }
 }
 
-export {registerUser, loginUser, getProfile, updateProfile}
+// API to book the appointment
+const bookApointment = async (req,res) => {
+    try {
+        
+        const { docid, slotDate, slotTime} = req.body
+        const userId = req.userId // from auth middleware
+        const docData = await doctorModel.findById(docid).select('-password')
+        
+        if (!docData.available) {
+            return res.json({success:false,message:'Doctor not available'})
+        }
+
+        let slots_booked = docData.slots_booked
+        
+        // Checking for slots availability
+        if (slots_booked[slotDate]) {
+            if (slots_booked[slotDate].includes(slotTime)) {
+                return res.json({success:false,message:'Slot not available'})
+            } else {
+                slots_booked[slotDate].push(slotTime)
+            }
+        } else {
+            slots_booked[slotDate] = []
+            slots_booked[slotDate].push(slotTime)
+        }
+
+        const userData = await userModel.findById(userId).select('-password')
+        delete docData.slots_booked
+
+        
+        const appointmentData = {
+            userId,
+            doctorId: docid,
+            userData,
+            docData,
+            amount: docData.fees,
+            slotTime,
+            slotDate,
+            date: Date.now()
+        }
+
+        const newAppointment = new appointmentModel(appointmentData)
+        await newAppointment.save()  
+
+        // save new slots data in doctors data 
+        await doctorModel.findByIdAndUpdate(docid,{slots_booked})
+        res.json({success:true, message:'Appointment Booked'})
+
+    } catch (error) {
+        console.log(error)
+        res.json({success:false,message:error.message})
+    }
+}
+
+// API to get user appointments for frontend my-appointments page 
+const listAppointment = async (req,res) => {
+
+    try {
+
+        const userId = req.userId
+        const appointments = await appointmentModel.find({userId})
+
+        res.json({success:true,appointments})
+        
+    } catch (error) {
+        console.log(error)
+        res.json({success:false,message:error.message})
+    }
+}
+
+// API to cancel appointment 
+const cancelAppointment = async (req,res) => {
+    try {
+
+        const {appointmentId} = req.body
+        const userId = req.userId
+
+        const appointmentData = await appointmentModel.findById(appointmentId)
+
+        if (!appointmentData) {
+            return res.status(404).json({
+            success:false,
+            message:"Appointment not found"
+            })
+        }
+
+        if (appointmentData.userId !== userId) {
+            return res.json({success:false, message:'Unauthorized Action'})
+        }
+
+        await appointmentModel.findByIdAndUpdate(appointmentId, {cancelled:true})
+
+        // releasing doctor slot 
+        const {doctorId, slotDate, slotTime} = appointmentData
+        const doctorData = await doctorModel.findById(doctorId)
+
+        let slots_booked = doctorData.slots_booked
+
+        slots_booked[slotDate] = slots_booked[slotDate].filter(e => e !== slotTime)
+
+        await doctorModel.findByIdAndUpdate(doctorId, {slots_booked})
+
+        res.json({success:true,message:'Appointment Cancelled'})
+
+    } catch (error) {
+        console.log(error)
+        res.json({success:false,message:error.message})
+    }
+}
+
+export {registerUser, loginUser, getProfile, updateProfile, bookApointment, listAppointment, cancelAppointment}

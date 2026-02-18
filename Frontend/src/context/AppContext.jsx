@@ -46,7 +46,7 @@ const AppContextProvider = ({ children }) => {
     }
 
     const sharedState = {
-        doctors,
+        doctors, getDoctorData,
         currencySymbol,
         token,
         setToken, 
