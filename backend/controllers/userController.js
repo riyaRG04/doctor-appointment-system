@@ -6,6 +6,7 @@ import {v2 as cloudinary} from 'cloudinary'
 import appointmentModel from '../models/appointementModel.js'
 import doctorModel from '../models/doctorModel.js'
 
+
 // API to register user 
 const registerUser=async (req , res) => {
     try {
@@ -225,5 +226,9 @@ const cancelAppointment = async (req,res) => {
         res.json({success:false,message:error.message})
     }
 }
+
+// API to make payment of appointment using Razorpay
+
+
 
 export {registerUser, loginUser, getProfile, updateProfile, bookApointment, listAppointment, cancelAppointment}

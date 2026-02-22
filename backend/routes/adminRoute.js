@@ -1,5 +1,5 @@
 import express from 'express'
-import { addDoctor, allDoctors, loginAdmin, getDoctorById} from '../controllers/adminController.js'
+import { addDoctor, allDoctors, loginAdmin, getDoctorById, appointmentsAdmin, appointmentCancel, adminDashboard} from '../controllers/adminController.js'
 import upload from '../middleware/multer.js'
 import authAdmin from '../middleware/authAdmin.js'
 import { changeAvailability } from '../controllers/doctorController.js';
@@ -24,6 +24,9 @@ adminRouter.get(
   getDoctorById
 );
 
+adminRouter.get('/appointments',authAdmin, appointmentsAdmin)
+adminRouter.post('/cancel-appointment', authAdmin, appointmentCancel)
+adminRouter.get('/dashboard',authAdmin, adminDashboard)
 
 //whenever we call the end point /add-doctor , then in the form data we will have to send the image 
 // while calling this function we need to pass the form data so we will add the middleware 

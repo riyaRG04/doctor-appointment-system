@@ -3,6 +3,8 @@ import bcrypt from 'bcrypt'
 import {v2 as cloudinary} from 'cloudinary'
 import doctorModel from '../models/doctorModel.js'
 import jwt from 'jsonwebtoken'
+import appointmentModel from '../models/appointementModel.js'
+import userModel from '../models/userModel.js'
 
 // API for adding doctor
 const addDoctor= async(req,res)=>{
@@ -136,5 +138,75 @@ const getDoctorById = async (req, res) => {
   }
 };
 
+// API to get all appointments list
+const appointmentsAdmin = async(req,res) => {
 
-export {addDoctor, loginAdmin, allDoctors, getDoctorById}
+    try {
+        const appointments = await appointmentModel.find({})
+        res.json({success:true, appointments})
+    } catch (error) {
+        console.log(error)
+        res.json({success:false,message:error.message})
+    }
+}
+
+// API for appointment cancellation 
+const appointmentCancel = async (req,res) => {
+    try {
+
+        const {appointmentId} = req.body
+
+        const appointmentData = await appointmentModel.findById(appointmentId)
+
+        if (!appointmentData) {
+            return res.status(404).json({
+            success:false,
+            message:"Appointment not found"
+            })
+        }
+
+        await appointmentModel.findByIdAndUpdate(appointmentId, {cancelled:true})
+
+        // releasing doctor slot 
+        const {doctorId, slotDate, slotTime} = appointmentData
+        const doctorData = await doctorModel.findById(doctorId)
+
+        let slots_booked = doctorData.slots_booked
+
+        slots_booked[slotDate] = slots_booked[slotDate].filter(e => e !== slotTime)
+
+        await doctorModel.findByIdAndUpdate(doctorId, {slots_booked})
+
+        res.json({success:true,message:'Appointment Cancelled'})
+
+    } catch (error) {
+        console.log(error)
+        res.json({success:false,message:error.message})
+    }
+}
+
+// API to get dashboard data for admin panel
+const adminDashboard = async(req,res) => {
+    try {
+
+        const doctors = await doctorModel.find({})
+        const users = await userModel.find({})
+        const appointments = await appointmentModel.find({})
+
+        const dashData = {
+            doctors: doctors.length,
+            appointments: appointments.length,
+            users: users.length,
+            latestAppointment: appointments.reverse().slice(0,5)
+        }
+
+        res.json({success:true,dashData})
+        
+    } catch (error) {
+        console.log(error)
+        res.json({success:false,message:error.message})
+    }
+}
+
+
+export {addDoctor, loginAdmin, allDoctors, getDoctorById, appointmentsAdmin, appointmentCancel, adminDashboard}

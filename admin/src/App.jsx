@@ -25,7 +25,7 @@ const App = () => {
         <div className='flex items-start'>
           <SideBar/>
           <Routes>
-            <Route path='/' element={<DashBoard/>}/>
+            <Route path='/admin-dashboard' element={<DashBoard/>}/>
             <Route path='/add-doctor' element={<AddDoctor/>}/>
             <Route path='/all-appointments' element={<AllAppointments/>}/>
             <Route path='/doctors-list' element={<DoctorsList/>}/>
