@@ -12,19 +12,22 @@ import AllAppointments from './pages/Admin/AllAppointments';
 import DoctorsList from './pages/Admin/DoctorsList';
 import AddDoctor from './pages/Admin/AddDoctor';
 import DoctorDetails from './pages/Admin/DoctorDetails';
+import { DoctorContext } from './context/DoctorContext';
 
 
 const App = () => {
 
   const {aToken}=useContext(AdminContext)
+  const {dToken} = useContext(DoctorContext)
 
-  return aToken ?(
+  return aToken || dToken ?(
     <div className='bg-[#F8F9FD]'>
         <ToastContainer/>
         <Navbar/>
         <div className='flex items-start'>
           <SideBar/>
           <Routes>
+            <Route path='/' element={<></>}/>
             <Route path='/admin-dashboard' element={<DashBoard/>}/>
             <Route path='/add-doctor' element={<AddDoctor/>}/>
             <Route path='/all-appointments' element={<AllAppointments/>}/>

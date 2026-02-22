@@ -3,40 +3,52 @@ import { useState } from 'react'
 import { AdminContext } from '../context/AdminContext'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import { DoctorContext } from '../context/DoctorContext'
 
 console.log("ENV CHECK 👉", import.meta.env.VITE_BACKEND_URL);
 
 
 const Login = () => {
 
-  const[state,setState]=useState('Admin')
-  const[email,setEmail]=useState('')
-  const[password,setPassword]=useState('')
+  const [state, setState] = useState('Admin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
-  const{setAToken,backendURL}=useContext(AdminContext)
+  const { setAToken, backendURL } = useContext(AdminContext)
+  const { setDToken } = useContext(DoctorContext)
 
-  const onSubmitHandler=async(event)=>{
+  const onSubmitHandler = async (event) => {
     event.preventDefault();
     try {
-      if(state==='Admin'){
-        const{data}=await axios.post(backendURL+'/api/admin/login',{
+      if (state === 'Admin') {
+        const { data } = await axios.post(backendURL + '/api/admin/login', {
           email,
           password
         })
 
-        if(data.success){
-          localStorage.setItem('aToken',data.token)
+        if (data.success) {
+          localStorage.setItem('aToken', data.token)
           setAToken(data.token)
         } else {
           toast.error(data.message)
         }
-        
-      } else{
+
+      } else {
+
+        const {data} = await axios.post(backendURL+'/api/doctor/login', {email, password})
+        if (data.success) {
+          localStorage.setItem('dToken', data.token)
+          setDToken(data.token)
+          console.log(data.token);
+          
+        } else {
+          toast.error(data.message)
+        }
 
       }
-      
+
     } catch (error) {
-      
+
     }
   }
 
@@ -49,17 +61,17 @@ const Login = () => {
         </p>
         <div className='w-full'>
           <p>Email</p>
-          <input onChange={(e)=>setEmail(e.target.value)} value={email} className='border border-[#DADADA] rounded w-full p-2 mt-1' type="email" placeholder='Enter your email' required/>
+          <input onChange={(e) => setEmail(e.target.value)} value={email} className='border border-[#DADADA] rounded w-full p-2 mt-1' type="email" placeholder='Enter your email' required />
         </div>
         <div className='w-full'>
           <p>Password</p>
-          <input onChange={(e)=>setPassword(e.target.value)} value={password} className='border border-[#DADADA] rounded w-full p-2 mt-1' type='password' placeholder='Enter your password' required/>
+          <input onChange={(e) => setPassword(e.target.value)} value={password} className='border border-[#DADADA] rounded w-full p-2 mt-1' type='password' placeholder='Enter your password' required />
         </div>
         <button className='bg-primary text-white w-full py-2 rounded-md text-base'>Login</button>
         {
-          state==='Admin' ?
-          <p>Doctor Login ? <span className='text-primary underline cursor-pointer' onClick={()=>setState('Doctor')}>Click here</span></p> :
-          <p>Admin Login ? <span className='text-primary underline cursor-pointer' onClick={()=>setState('Admin')}>Click here</span></p>
+          state === 'Admin' ?
+            <p>Doctor Login ? <span className='text-primary underline cursor-pointer' onClick={() => setState('Doctor')}>Click here</span></p> :
+            <p>Admin Login ? <span className='text-primary underline cursor-pointer' onClick={() => setState('Admin')}>Click here</span></p>
         }
       </div>
     </form>

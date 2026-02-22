@@ -14,7 +14,6 @@ createRoot(document.getElementById('root')).render(
       <DoctorContextProvider>
         <AppContextProvider>
           <App/>
-          console.log("ENV OBJECT 👉", import.meta.env);
         </AppContextProvider>
       </DoctorContextProvider>
     </AdminContextProvider>
