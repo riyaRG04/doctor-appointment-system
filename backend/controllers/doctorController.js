@@ -1,6 +1,7 @@
 import doctorModel from "../models/doctorModel.js"
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
+import appointmentModel from "../models/appointementModel.js"
 
 const changeAvailability=async(req,res)=> {
     try {
@@ -53,4 +54,30 @@ const loginDoctor = async(req,res) => {
     }
 }
 
-export {changeAvailability, doctorList, loginDoctor}
+// API to get doctor appointments for doctor panel
+const appointmentDoctor = async (req, res) => {
+    try {
+
+        // extracting doctor id from middleware, since cannot req.body as it is get method 
+        const doctorId = req.doctor.id
+
+        const appointments = await appointmentModel.find({ doctorId })
+
+        res.json({ success: true, appointments })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// // API to mark appointment completed for doctor panel 
+// const appointmentComplete = async() => {
+//     try {
+        
+//     } catch (error) {
+        
+//     }
+// }
+
+export {changeAvailability, doctorList, loginDoctor, appointmentDoctor}
