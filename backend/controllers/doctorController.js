@@ -71,13 +71,123 @@ const appointmentDoctor = async (req, res) => {
     }
 }
 
-// // API to mark appointment completed for doctor panel 
-// const appointmentComplete = async() => {
-//     try {
-        
-//     } catch (error) {
-        
-//     }
-// }
+// API to mark appointment completed for doctor panel 
+const appointmentComplete = async(req,res) => {
+    try {
+        const {docId, appointmentId } = req.body
 
-export {changeAvailability, doctorList, loginDoctor, appointmentDoctor}
+        const appointmentData = await appointmentModel.findById(appointmentId)
+
+        if (appointmentData && appointmentData.docId=== docId) {
+            await appointmentModel.findByIdAndUpdate(appointmentId, {isCompleted:true})
+            return res.json({success:true,message:'Appointment Completed'})
+        } else {
+            return res.json({success:false,message:'Mark Failed'})
+        }
+        
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API to cancel appointment for doctor panel 
+const appointmentCancel = async(req,res) => {
+    try {
+        const {docId, appointmentId } = req.body
+
+        const appointmentData = await appointmentModel.findById(appointmentId)
+
+        if (appointmentData && appointmentData.docId=== docId) {
+            await appointmentModel.findByIdAndUpdate(appointmentId, {cancelled:true})
+            return res.json({success:true,message:'Appointment Cancelled'})
+        } else {
+            return res.json({success:false,message:'Cancellation Failed'})
+        }
+        
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API to get Dashboard data for doctor panel
+const doctorDashboard = async (req, res) => {
+    try {
+        
+        const doctorId = req.doctor.id
+        const appointments = await appointmentModel.find({ doctorId })
+
+        // Alternative
+        // const docId = req.doctor.id
+        // const appointments = await appointmentModel.find({
+        //     doctorId: docId
+        // })
+
+        let earnings = 0
+        let patients = new Set()
+
+        appointments.forEach((item) => {
+            if (item.isCompleted || item.payment) {
+                earnings += item.amount
+            }
+            patients.add(item.userId)
+        })
+
+        const dashData = {
+            earnings,
+            appointments: appointments.length,
+            patients: patients.size,
+            latestAppointments: appointments
+                .sort((a, b) => b.date - a.date)
+                .slice(0, 5)
+        }
+
+        res.json({ success: true, dashData })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API to get doctor profile for Doctor Panel
+const doctorProfile = async (req,res) => {
+    try {
+
+        const doctorId = req.doctor.id
+        const profileData = await doctorModel.findById({doctorId}).select('-password')
+
+        res.json({success:true,profileData})
+        
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API to update doctor profile data form Doctor Panel
+const updateDoctorProfile = async (req,res) => {
+
+    try {
+
+        const { docId, fees, address, available} = req.body
+        const doctorData = await doctorModel.findByIdAndUpdate(docId, {fees,address,available})
+
+        res.json({success:true, message:'Profile Updated'})
+        
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }    
+}
+
+
+export {
+    changeAvailability, 
+    doctorList, 
+    loginDoctor, 
+    appointmentDoctor, appointmentCancel, appointmentComplete, 
+    doctorDashboard, 
+    doctorProfile, updateDoctorProfile
+}
