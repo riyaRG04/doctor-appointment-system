@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createContext } from "react";
 import axios from 'axios'
-import {toast} from 'react-toastify'
+import { toast } from 'react-toastify'
 
 export const DoctorContext = createContext();
 
@@ -10,16 +10,30 @@ const DoctorContextProvider = (props) => {
     const backendURL = import.meta.env.VITE_BACKEND_URL
 
     const [dToken, setDToken] = useState(localStorage.getItem('dToken') || '')
-    const [appointments,setAppointments]= useState([])
+    const [appointments, setAppointments] = useState([])
     const [dashData, setDashData] = useState(false)
-    const [profileData, setProfileData] = useState(false)
+
+    const [profileData, setProfileData] = useState({
+        name: '',
+        degree: '',
+        speciality: '',
+        experience: '',
+        about: '',
+        fees: '',
+        available: false,
+        address: {
+            line1: '',
+            line2: '',
+            line3: ''
+        }
+    })
 
     const getAppointments = async () => {
         try {
 
-            const {data} = await axios.get(
-                backendURL+'/api/doctor/appointments',
-                {headers: {Authorization: `Bearer ${dToken}`}}
+            const { data } = await axios.get(
+                backendURL + '/api/doctor/appointments',
+                { headers: { Authorization: `Bearer ${dToken}` } }
             )
 
             if (data.success) {
@@ -29,21 +43,21 @@ const DoctorContextProvider = (props) => {
             } else {
                 toast.error(data.message)
             }
-            
+
         } catch (error) {
             console.log(error);
             toast.error(error.message)
-            
+
         }
     }
 
-    const completeAppointment = async (appointmentId) =>{
+    const completeAppointment = async (appointmentId) => {
         try {
-            
-            const {data} = await axios.post(
-                backendURL+'/api/doctor/complete-appointment',
-                {appointmentId},
-                {headers:{Authorization:`Bearer ${dToken}`}}
+
+            const { data } = await axios.post(
+                backendURL + '/api/doctor/complete-appointment',
+                { appointmentId },
+                { headers: { Authorization: `Bearer ${dToken}` } }
             )
 
             if (data.success) {
@@ -59,13 +73,13 @@ const DoctorContextProvider = (props) => {
         }
     }
 
-        const cancelAppointment = async (appointmentId) =>{
+    const cancelAppointment = async (appointmentId) => {
         try {
-            
-            const {data} = await axios.post(
-                backendURL+'/api/doctor/cancel-appointment',
-                {appointmentId},
-                {headers:{Authorization:`Bearer ${dToken}`}}
+
+            const { data } = await axios.post(
+                backendURL + '/api/doctor/cancel-appointment',
+                { appointmentId },
+                { headers: { Authorization: `Bearer ${dToken}` } }
             )
 
             if (data.success) {
@@ -84,9 +98,9 @@ const DoctorContextProvider = (props) => {
     const getDashData = async (params) => {
         try {
 
-            const {data} = await axios.get(
-                backendURL+'/api/doctor/dashboard',
-                {headers:{Authorization:`Bearer ${dToken}`}}
+            const { data } = await axios.get(
+                backendURL + '/api/doctor/dashboard',
+                { headers: { Authorization: `Bearer ${dToken}` } }
             )
 
             if (data.success) {
@@ -95,19 +109,19 @@ const DoctorContextProvider = (props) => {
             } else {
                 toast.error(data.message)
             }
-            
+
         } catch (error) {
             console.log(error);
-            toast.error(error.message)  
+            toast.error(error.message)
         }
     }
 
     const getProfileData = async (params) => {
         try {
 
-            const {data} = await axios.get(
-                backendURL+'/api/doctor/profile',
-                {headers:{Authorization:`Bearer ${dToken}`}}
+            const { data } = await axios.get(
+                backendURL + '/api/doctor/profile',
+                { headers: { Authorization: `Bearer ${dToken}` } }
             )
 
             if (data.success) {
@@ -116,14 +130,14 @@ const DoctorContextProvider = (props) => {
             } else {
                 toast.error(error.message)
             }
-            
+
         } catch (error) {
             console.log(error);
-            toast.error(error.message) 
+            toast.error(error.message)
         }
     }
 
-    const value={
+    const value = {
         dToken, setDToken,
         backendURL,
         appointments, setAppointments, getAppointments,

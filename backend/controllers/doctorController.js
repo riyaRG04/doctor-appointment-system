@@ -156,11 +156,11 @@ const doctorProfile = async (req,res) => {
     try {
 
         const doctorId = req.doctor.id
-        const profileData = await doctorModel.findById({doctorId}).select('-password')
+        const profileData = await doctorModel.findById(doctorId).select('-password')
 
         res.json({success:true,profileData})
         
-    } catch (error) {
+    } catch (error) {   
         console.log(error)
         res.json({ success: false, message: error.message })
     }
@@ -170,9 +170,11 @@ const doctorProfile = async (req,res) => {
 const updateDoctorProfile = async (req,res) => {
 
     try {
-
-        const { docId, fees, address, available} = req.body
-        const doctorData = await doctorModel.findByIdAndUpdate(docId, {fees,address,available})
+        
+        const doctorId=req.doctor.id
+        const { fees, address, available} = req.body
+        
+        await doctorModel.findByIdAndUpdate(doctorId, {fees,address,available})
 
         res.json({success:true, message:'Profile Updated'})
         
