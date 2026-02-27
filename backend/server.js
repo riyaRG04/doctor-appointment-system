@@ -15,7 +15,12 @@ connectCloudinary()
 
 // middlewares
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+  origin: [
+    "https://doctor-appointment-system-user.vercel.app",
+    "https://doctor-appointment-system-admin-doctor.vercel.app"
+  ],
+  credentials: true}))
 
 // api endpoints 
 app.use('/api/admin',adminRouter) 
