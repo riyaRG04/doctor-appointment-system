@@ -9,18 +9,20 @@ import userRouter from './routes/userRoute.js'
 
 // app config 
 const app=express()
-const port = process.env.port || 4000
+const port = process.env.PORT || 4000
 connectDB()
 connectCloudinary()
 
 // middlewares
 app.use(express.json())
-app.use(cors({
-  origin: [
-    "https://doctor-appointment-system-user.vercel.app",
-    "https://doctor-appointment-system-admin-doctor.vercel.app"
-  ],
-  credentials: true}))
+// app.use(cors({
+//   origin: [
+//     "https://doctor-appointment-system-user.vercel.app",
+//     "https://doctor-appointment-system-admin-doctor.vercel.app"
+//   ],
+//   credentials: true}))
+
+  app.use(cors())
 
 // api endpoints 
 app.use('/api/admin',adminRouter) 
@@ -35,7 +37,8 @@ app.get('/',(req,res)=>{
 console.log("ADMIN EMAIL:", process.env.ADMIN_EMAIL);
 console.log("JWT SECRET EXISTS:", !!process.env.JWT_SECRET);
 
+export default app
 
-app.listen(port,()=>console.log("Server Started",port))
+// app.listen(port,()=>console.log("Server Started",port))
 
 
