@@ -27,6 +27,7 @@ const Appointment = () => {
 
   // to get available slots for appointment
   const getAvailableSlots = async() => {
+    if (!doctInfo || !doctInfo.slots_booked) return;
     // Fetch available slots logic here
     setDocSlots([]);
 
@@ -86,6 +87,11 @@ const Appointment = () => {
       return navigate('/login')
     } 
 
+    if (!docSlots[slotIndex] || docSlots[slotIndex].length === 0) {
+      toast.error("No slots available")
+      return
+    }
+
     try {
 
       const date = docSlots[slotIndex][0].datetime
@@ -122,7 +128,9 @@ const Appointment = () => {
   }, [doctors,docid]);
 
   useEffect(() => {
-    getAvailableSlots();
+    if (doctInfo) {
+      getAvailableSlots();
+    }
   }, [doctInfo]);
 
   useEffect(() => {

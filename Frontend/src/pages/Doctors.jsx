@@ -11,20 +11,20 @@ const Doctors = () => {
 
   const specialities = [
     'General Physician',
-    'Gynaecologist',
-    'Dermatologist',
-    'Pediatrician',
+    'Gynecologist',
+    'Dermatalogist',
+    'Pediatricians',
     'Neurologist',
     'Gastroenterologist'
   ]
 
   useEffect(() => {
     if (!doctors) return
-
+    
     if (speciality) {
       setFilteredDoctors(
         doctors.filter(
-          doc => doc.speciality.toLowerCase() === speciality.toLowerCase()
+          doc => doc.speciality?.trim().toLowerCase() === speciality?.trim().toLowerCase()
         )
       )
     } else {
@@ -113,7 +113,7 @@ const Doctors = () => {
               <Link key={doctor._id} to={`/appointment/${doctor._id}`}>
                 <div
                   className="
-                    bg-white rounded-xl p-4 sm:p-5
+                    bg-white rounded-xl p-4 sm:p-10
                     shadow-sm hover:shadow-xl
                     transition-all duration-300
                     hover:-translate-y-1 sm:hover:-translate-y-2
@@ -123,7 +123,7 @@ const Doctors = () => {
                   <img
                     src={doctor.image}
                     alt={doctor.name}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto"
+                    className="w-30 h-30 sm:w-24 sm:h-24 rounded-full object-cover mx-auto"
                   />
 
                   <div className="mt-3 text-center">
