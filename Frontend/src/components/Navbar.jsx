@@ -43,7 +43,7 @@ const Navbar = () => {
         />
 
         {/* Desktop Menu */}
-        <ul className="hidden md:flex items-start gap-5 font-medium">
+        <ul className="hidden md:flex items-start gap-5 font-medium" onClick={()=>setShowMenu(false)} >
           {navItem('/', 'Home')}
           {navItem('/doctors', 'All Doctors')}
           {navItem('/about', 'About')}
@@ -106,7 +106,7 @@ const Navbar = () => {
               onClick={() => navigate('/login')}
               className="bg-primary text-white px-6 py-2 rounded-full font-medium cursor-pointer"
             >
-              Create Account
+              Create Account / Login
             </button>
           )}
 
