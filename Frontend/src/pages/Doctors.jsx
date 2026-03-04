@@ -12,7 +12,7 @@ const Doctors = () => {
   const specialities = [
     'General Physician',
     'Gynecologist',
-    'Dermatalogist',
+    'Dermatalogist',  
     'Pediatricians',
     'Neurologist',
     'Gastroenterologist'

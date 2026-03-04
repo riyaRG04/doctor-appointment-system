@@ -193,6 +193,7 @@ const Myprofile = () => {
             >
               <option>Male</option>
               <option>Female</option>
+              <option>Other</option>
             </select>
           ) : (
             <p className="text-gray-500">{userData.gender}</p>

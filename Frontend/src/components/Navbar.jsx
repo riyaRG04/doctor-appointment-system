@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { assets } from '../assets/assets_frontend/assets'
-import { useContext, useState } from 'react'
+import { useContext, useState, useEffect } from 'react'
 import { AppContext } from '../context/AppContext'
 
 const Navbar = () => {
@@ -12,6 +12,9 @@ const Navbar = () => {
   const logOut = () => {
     setToken(false)
     localStorage.removeItem('token')
+      setShowMenu(false)
+  navigate('/')
+
   }
 
   const navItem = (to, label, onClick) => (
@@ -29,10 +32,14 @@ const Navbar = () => {
     </NavLink>
   )
 
+  useEffect(() => {
+  setShowMenu(false)
+}, [token])
+
   return (
     <>
       {/* ================= Navbar ================= */}
-      <div className="flex items-center justify-between text-sm py-4 mb-5 border-b border-gray-300">
+      <div className="flex items-center justify-between text-sm py-5 mb-5 border-b border-gray-300">
 
         {/* Logo */}
         <img

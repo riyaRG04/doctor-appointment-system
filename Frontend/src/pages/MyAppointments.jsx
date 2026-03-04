@@ -6,31 +6,31 @@ import { toast } from 'react-toastify';
 import { useEffect } from 'react';
 
 const MyAppointments = () => {
-  
-  const {backendUrl, token, getDoctorData }= useContext(AppContext);
-  
-  const [appointments,setAppointments] = useState([])
-  const months = [" ","Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
+
+  const { backendUrl, token, getDoctorData } = useContext(AppContext);
+
+  const [appointments, setAppointments] = useState([])
+  const months = [" ", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
 
   // slotDate we are getting from the api data
   const slotDateFormat = (slotDate) => {
     const dateArray = slotDate.split('_')
     return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
   }
-  
+
   const getUserAppointment = async () => {
     try {
 
-      const {data} = await axios.get(
-        backendUrl+'/api/user/appointments',
-        {headers:{Authorization:`Bearer ${token}`}}
+      const { data } = await axios.get(
+        backendUrl + '/api/user/appointments',
+        { headers: { Authorization: `Bearer ${token}` } }
       )
 
       if (data.success) {
         setAppointments(data.appointments.reverse())
         console.log(data.appointments)
       }
-      
+
     } catch (error) {
       console.log(error.message)
       toast.error(error.message)
@@ -40,13 +40,13 @@ const MyAppointments = () => {
   const cancelAppointment = async (appointmentId) => {
     try {
       console.log(appointmentId)
-      
-      const {data} = await axios.post(
-        backendUrl+'/api/user/cancel-appointment',
-        {appointmentId},
-        {headers:{Authorization:`Bearer ${token}`}}
+
+      const { data } = await axios.post(
+        backendUrl + '/api/user/cancel-appointment',
+        { appointmentId },
+        { headers: { Authorization: `Bearer ${token}` } }
       )
-      
+
       if (data.success) {
         toast.success(data.message)
         getUserAppointment()
@@ -62,21 +62,49 @@ const MyAppointments = () => {
     }
   }
 
-  useEffect(()=>{
-    if(token) {
+  const isAppointmentMissed = (slotDate, slotTime) => {
+    const [day, month, year] = slotDate.split('_')
+
+    // Extract time and AM/PM
+    let [time, modifier] = slotTime.split(' ')
+    let [hours, minutes] = time.split(':')
+
+    hours = parseInt(hours)
+    minutes = parseInt(minutes)
+
+    // Convert to 24-hour format
+    if (modifier === 'PM' && hours !== 12) {
+      hours += 12
+    }
+    if (modifier === 'AM' && hours === 12) {
+      hours = 0
+    }
+
+    const appointmentDateTime = new Date(
+      year,
+      month - 1,   // JS months are 0-based
+      day,
+      hours,
+      minutes
+    )
+    return appointmentDateTime < new Date()
+  }
+
+  useEffect(() => {
+    if (token) {
       getUserAppointment()
     }
-  },[token])
+  }, [token])
 
   return (
     <div>
       <p className='pb-3 mt-12 font-medium text-zinc-700 border-b'>My Appointments</p>
       {/* <div> */}
-        {
-          appointments.map((item,index)=>
+      {
+        appointments.map((item, index) =>
           <div className='gird grid-cols-[1fr_2fr] gap-4 sm:flex sm:gap-6 py-2 border-b' key={index}>
             <div>
-            <img className='w-32 bg-indigo-50' src={item.docData.image} alt=""/>
+              <img className='w-32 bg-indigo-50' src={item.docData.image} alt="" />
             </div>
             <div className='flex-1'>
               <p className='text-neutral-800 font-semibold'>{item.docData.name}</p>
@@ -88,7 +116,7 @@ const MyAppointments = () => {
             </div>
             <div></div>
             <div className='flex flex-col gap-2 justify-end'>
-              {
+              {/* {
                 !item.cancelled && 
                 <button className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-primary hover:text-white transition-all duration-300' >Pay Online</button>
               }
@@ -103,12 +131,38 @@ const MyAppointments = () => {
                 <button
                 className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded bg-red-600 text-white'
                 >Appointment Cancelled</button>
+              } */}
+
+              {
+                item.cancelled ? (
+                  <button
+                    className='text-sm sm:min-w-48 py-2 border rounded bg-red-600 text-white'>
+                    Appointment Cancelled
+                  </button>
+                ) : isAppointmentMissed(item.slotDate, item.slotTime) ? (
+                  <button
+                    className='text-sm sm:min-w-48 py-2 border rounded bg-gray-500 text-white'>
+                    Appointment Missed
+                  </button>
+                ) : (
+                  <>
+                    <button className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-primary hover:text-white transition-all duration-300'>
+                      Pay Online
+                    </button>
+
+                    <button
+                      onClick={() => cancelAppointment(item._id)}
+                      className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-red-600 hover:text-white transition-all duration-300'>
+                      Cancel Appointment
+                    </button>
+                  </>
+                )
               }
             </div>
           </div>
-          )
-        }
-      </div>
+        )
+      }
+    </div>
     // </div>
   )
 }
