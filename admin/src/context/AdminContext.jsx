@@ -105,7 +105,6 @@ const AdminContextProvider = (props) => {
         } catch (error) {
             toast.error(data.message)
         }
-
     }
 
     const getDashData = async () => {

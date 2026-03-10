@@ -4,6 +4,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'
 
 const MyAppointments = () => {
 
@@ -12,6 +13,7 @@ const MyAppointments = () => {
   const [appointments, setAppointments] = useState([])
   const months = [" ", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
 
+  const navigate = useNavigate()
   // slotDate we are getting from the api data
   const slotDateFormat = (slotDate) => {
     const dateArray = slotDate.split('_')
@@ -90,6 +92,58 @@ const MyAppointments = () => {
     return appointmentDateTime < new Date()
   }
 
+  const initPay = (order) => {
+
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'Appointment Payment',
+      order_id: order.id,
+      receipt: order.receipt,
+      handler: async (response) => {
+        console.log(response)
+        try {
+          const { data } = await axios.post(
+            backendUrl + '/api/user/verifyRazorPay',
+            response,
+            { headers: { Authorization: `Bearer ${token}` } }
+          )
+
+          if (data.success) {
+            getUserAppointment()
+            navigate('/my-appointments')
+          }
+
+        } catch (error) {
+          console.log(error)
+          toast.error(error.message)
+        }
+      }
+    }
+    const rzp = new window.Razorpay(options)
+    rzp.open()
+  }
+
+  const appointmentRazorpay = async (appointmentId) => {
+    try {
+
+      const { data } = await axios.post(
+        backendUrl + '/api/user/payment-razorpay',
+        { appointmentId },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+
+      if (data.success) {
+        initPay(data.order)
+        console.log(data.order)
+      }
+
+    } catch (error) {
+
+    }
+  }
+
   useEffect(() => {
     if (token) {
       getUserAppointment()
@@ -139,6 +193,11 @@ const MyAppointments = () => {
                     className='text-sm sm:min-w-48 py-2 border rounded bg-red-600 text-white'>
                     Appointment Cancelled
                   </button>
+                ) : item.payment ? (
+                  <button
+                    className='text-sm sm:min-w-48 py-2 border rounded bg-green-600 text-white'>
+                    Paid
+                  </button>
                 ) : isAppointmentMissed(item.slotDate, item.slotTime) ? (
                   <button
                     className='text-sm sm:min-w-48 py-2 border rounded bg-gray-500 text-white'>
@@ -146,7 +205,9 @@ const MyAppointments = () => {
                   </button>
                 ) : (
                   <>
-                    <button className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-primary hover:text-white transition-all duration-300'>
+                    <button
+                      onClick={() => appointmentRazorpay(item._id)}
+                      className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-primary hover:text-white transition-all duration-300'>
                       Pay Online
                     </button>
 

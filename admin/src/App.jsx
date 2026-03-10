@@ -31,7 +31,7 @@ const App = () => {
           <SideBar/>
           <Routes>
             {/* Admin Route */}
-            <Route path='/' element={<></>}/>
+            {/* <Route path='/' element={<></>}/> */}
             <Route path='/admin-dashboard' element={<DashBoard/>}/>
             <Route path='/add-doctor' element={<AddDoctor/>}/>
             <Route path='/all-appointments' element={<AllAppointments/>}/>

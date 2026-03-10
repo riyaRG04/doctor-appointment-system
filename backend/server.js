@@ -9,10 +9,13 @@ import userRouter from './routes/userRoute.js'
 
 // app config 
 const app=express()
-const port = process.env.PORT || 4000
+const PORT = process.env.PORT || 4000
 connectDB()
 connectCloudinary()
 
+app.get("/test", (req,res)=>{
+  res.send("Server working")
+})
 // middlewares
 app.use(express.json())
 // app.use(cors({
@@ -22,7 +25,7 @@ app.use(express.json())
 //   ],
 //   credentials: true}))
 
-  app.use(cors())
+app.use(cors())
 
 // api endpoints 
 app.use('/api/admin',adminRouter) 
@@ -37,8 +40,6 @@ app.get('/',(req,res)=>{
 console.log("ADMIN EMAIL:", process.env.ADMIN_EMAIL);
 console.log("JWT SECRET EXISTS:", !!process.env.JWT_SECRET);
 
+app.listen(PORT,()=>console.log("Server Started",PORT))
+
 export default app
-
-// app.listen(port,()=>console.log("Server Started",port))
-
-
