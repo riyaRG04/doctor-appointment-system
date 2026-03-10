@@ -45,7 +45,7 @@ const AdminContextProvider = (props) => {
                 toast.message(data.message)
             }
         } catch (error) {
-            
+            toast.error(error.message)
         }
     }
 
@@ -82,7 +82,7 @@ const AdminContextProvider = (props) => {
             }
 
         } catch (error) {
-            toast.error(data.message)
+            toast.error(error.message)
         }
     }
 
@@ -103,7 +103,7 @@ const AdminContextProvider = (props) => {
             }
             
         } catch (error) {
-            toast.error(data.message)
+            toast.error(error.message)
         }
     }
 
